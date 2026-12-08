@@ -79,18 +79,18 @@ fun HomeScreen(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .clip(RoundedCornerShape(140.dp))
+                .clip(RoundedCornerShape(170.dp))
                 .clickable {
                     val target = homeExercises.find { it.id == selectedExerciseId }
                         ?: homeExercises.firstOrNull()
                         ?: BreathingCatalog.allExercises.first()
                     onStartExercise(target)
                 }
-                .padding(8.dp)
+                .padding(6.dp)
         ) {
             NurBreathingOrb(
                 palette = palette,
-                size = if (isCompact) 185.dp else 225.dp
+                size = if (isCompact) 245.dp else 290.dp
             )
         }
 
@@ -98,7 +98,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize(animationSpec = tween(durationMillis = 520))
+                .animateContentSize(animationSpec = tween(durationMillis = 200))
         ) {
             val rows = homeExercises.chunked(3)
             rows.forEach { rowItems ->
