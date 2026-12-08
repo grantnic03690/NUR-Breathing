@@ -98,7 +98,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize(animationSpec = tween(280))
+                .animateContentSize(animationSpec = tween(durationMillis = 520))
         ) {
             val rows = homeExercises.chunked(3)
             rows.forEach { rowItems ->
