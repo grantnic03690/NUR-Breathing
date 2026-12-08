@@ -76,12 +76,12 @@ class MainActivity : ComponentActivity() {
                         AnimatedContent(
                             targetState = currentScreen,
                             transitionSpec = {
-                                (fadeIn(tween(durationMillis = 960)) +
-                                    scaleIn(initialScale = 0.96f, animationSpec = tween(1050))) togetherWith
-                                    (fadeOut(tween(durationMillis = 720)) +
-                                        scaleOut(targetScale = 1.03f, animationSpec = tween(820)))
+                                (fadeIn(tween(durationMillis = 1050)) +
+                                    scaleIn(initialScale = 0.96f, animationSpec = tween(1150))) togetherWith
+                                    (fadeOut(tween(durationMillis = 780)) +
+                                        scaleOut(targetScale = 1.02f, animationSpec = tween(880)))
                             },
-                            label = "main_screen_3x_smooth"
+                            label = "main_screen_smooth_3x"
                         ) { screen ->
                             when (screen) {
                                 AppScreen.HOME -> HomeScreen(
