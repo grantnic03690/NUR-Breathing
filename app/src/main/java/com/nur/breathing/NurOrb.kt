@@ -1,12 +1,21 @@
 package com.nur.breathing
 
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -19,9 +28,6 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-
-private fun fCos(angle: Float): Float = cos(angle.toDouble()).toFloat()
-private fun fSin(angle: Float): Float = sin(angle.toDouble()).toFloat()
 
 @Composable
 fun NurBreathingOrb(
@@ -109,7 +115,6 @@ fun NurBreathingOrb(
             val r = baseRadius * currentScale
             val c = this.center
 
-            // هاله بیرونی نرم
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
@@ -125,7 +130,6 @@ fun NurBreathingOrb(
                 center = c
             )
 
-            // حلقه ظریف بیرونی شبیه طرح مرجع
             drawCircle(
                 color = palette.orbAccent.copy(alpha = 0.28f),
                 radius = r * 1.17f,
@@ -133,7 +137,6 @@ fun NurBreathingOrb(
                 style = Stroke(width = 1.25.dp.toPx())
             )
 
-            // بدنه اصلی هاله
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
@@ -149,10 +152,9 @@ fun NurBreathingOrb(
                 center = c
             )
 
-            // توده متحرک آبی/فیروزه‌ای
             val c1 = Offset(
-                x = c.x + fCos(t1) * (r * 0.34f),
-                y = c.y + fSin(t1 * 0.85f) * (r * 0.28f)
+                x = c.x + cos((t1).toDouble()).toFloat() * (r * 0.34f),
+                y = c.y + sin((t1 * 0.85f).toDouble()).toFloat() * (r * 0.28f)
             )
             val rad1 = r * 0.78f
             drawCircle(
@@ -169,10 +171,9 @@ fun NurBreathingOrb(
                 center = c1
             )
 
-            // توده متحرک بنفش/ارغوانی
             val c2 = Offset(
-                x = c.x + fCos(t2 + piFloat * 0.7f) * (r * 0.36f),
-                y = c.y + fSin(t2 * 1.1f + 0.5f) * (r * 0.32f)
+                x = c.x + cos((t2 + piFloat * 0.7f).toDouble()).toFloat() * (r * 0.36f),
+                y = c.y + sin((t2 * 1.1f + 0.5f).toDouble()).toFloat() * (r * 0.32f)
             )
             val rad2 = r * 0.82f
             drawCircle(
@@ -189,12 +190,11 @@ fun NurBreathingOrb(
                 center = c2
             )
 
-            // ناحیه سایه متحرک که در فضا جابه‌جا و پوشیده می‌شود
             val d1 = Offset(
-                x = c.x + fCos(t3 * 0.9f + 1.2f) * (r * 0.26f),
-                y = c.y + fSin(t3 * 1.2f - 0.6f) * (r * 0.24f)
+                x = c.x + cos((t3 * 0.9f + 1.2f).toDouble()).toFloat() * (r * 0.26f),
+                y = c.y + sin((t3 * 1.2f - 0.6f).toDouble()).toFloat() * (r * 0.24f)
             )
-            val dRad1 = r * (0.58f + 0.10f * fSin(t2))
+            val dRad1 = r * (0.58f + 0.10f * sin(t2.toDouble()).toFloat())
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
@@ -209,12 +209,11 @@ fun NurBreathingOrb(
                 center = d1
             )
 
-            // سایه ثانویه کوچک‌تر برای حرکت نامتقارن طبیعی
             val d2 = Offset(
-                x = c.x + fCos(-t1 * 0.7f + 2.4f) * (r * 0.32f),
-                y = c.y + fSin(-t2 * 0.9f + 1.8f) * (r * 0.28f)
+                x = c.x + cos((-t1 * 0.7f + 2.4f).toDouble()).toFloat() * (r * 0.32f),
+                y = c.y + sin((-t2 * 0.9f + 1.8f).toDouble()).toFloat() * (r * 0.28f)
             )
-            val dRad2 = r * (0.45f + 0.08f * fCos(t3))
+            val dRad2 = r * (0.45f + 0.08f * cos(t3.toDouble()).toFloat())
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
@@ -228,16 +227,15 @@ fun NurBreathingOrb(
                 center = d2
             )
 
-            // موج نرم لبه‌ای
             val steps = 84
             val wavePath = Path()
             for (i in 0..steps) {
                 val theta = (i.toFloat() / steps) * twoPi
-                val ripple = fSin(theta * 2f + t1) * (r * 0.04f) +
-                    fCos(theta * 3f - t2) * (r * 0.022f)
+                val ripple = sin((theta * 2f + t1).toDouble()).toFloat() * (r * 0.04f) +
+                    cos((theta * 3f - t2).toDouble()).toFloat() * (r * 0.022f)
                 val rad = r * 0.94f + ripple
-                val px = c.x + fCos(theta) * rad
-                val py = c.y + fSin(theta) * rad
+                val px = c.x + cos(theta.toDouble()).toFloat() * rad
+                val py = c.y + sin(theta.toDouble()).toFloat() * rad
                 if (i == 0) wavePath.moveTo(px, py) else wavePath.lineTo(px, py)
             }
             wavePath.close()
