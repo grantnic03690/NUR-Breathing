@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val scope = rememberCoroutineScope()
-            val onboardingDone by prefs.onboardingDone.collectAsState(initial = false)
+            val onboardingDone by prefs.onboardingDone.collectAsState(initial = null)
             val language by prefs.language.collectAsState(initial = AppLanguage.ENGLISH)
             val themeMode by prefs.theme.collectAsState(initial = AppThemeMode.MIDNIGHT_AURORA)
             val homeIds by prefs.homeExerciseIds.collectAsState(initial = BreathingCatalog.defaultHomeIds)
@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            BackHandler(enabled = onboardingDone && currentScreen != AppScreen.HOME) {
+            BackHandler(enabled = onboardingDone == true && currentScreen != AppScreen.HOME) {
                 currentScreen = AppScreen.HOME
             }
 
@@ -63,25 +63,25 @@ class MainActivity : ComponentActivity() {
                     .fillMaxSize()
                     .background(palette.background)
             ) {
-                if (!onboardingDone) {
-                    OnboardingFlow(
+                when (onboardingDone) {
+                    null -> Unit
+                    false -> OnboardingFlow(
                         initialLanguage = language,
                         initialTheme = themeMode,
                         onSelectLanguage = { lang -> scope.launch { prefs.setLanguage(lang) } },
                         onSelectTheme = { mode -> scope.launch { prefs.setTheme(mode) } },
                         onFinishOnboarding = { scope.launch { prefs.setOnboardingDone(true) } }
                     )
-                } else {
-                    CompositionLocalProvider(LocalLayoutDirection provides dir) {
+                    true -> CompositionLocalProvider(LocalLayoutDirection provides dir) {
                         AnimatedContent(
                             targetState = currentScreen,
                             transitionSpec = {
-                                (fadeIn(tween(durationMillis = 320)) +
-                                    scaleIn(initialScale = 0.97f, animationSpec = tween(320))) togetherWith
-                                    (fadeOut(tween(durationMillis = 220)) +
-                                        scaleOut(targetScale = 1.02f, animationSpec = tween(220)))
+                                (fadeIn(tween(durationMillis = 960)) +
+                                    scaleIn(initialScale = 0.96f, animationSpec = tween(1050))) togetherWith
+                                    (fadeOut(tween(durationMillis = 720)) +
+                                        scaleOut(targetScale = 1.03f, animationSpec = tween(820)))
                             },
-                            label = "main_screen_smooth"
+                            label = "main_screen_3x_smooth"
                         ) { screen ->
                             when (screen) {
                                 AppScreen.HOME -> HomeScreen(
