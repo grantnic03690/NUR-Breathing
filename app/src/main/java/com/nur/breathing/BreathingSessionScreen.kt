@@ -18,10 +18,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 private enum class BreathPhase(val scaleTarget: Float) {
-    INHALE(1.26f),
-    HOLD_IN(1.26f),
-    EXHALE(0.84f),
-    HOLD_OUT(0.84f);
+    INHALE(1.24f),
+    HOLD_IN(1.24f),
+    EXHALE(0.82f),
+    HOLD_OUT(0.82f);
 
     fun label(isFa: Boolean): String = when (this) {
         INHALE -> if (isFa) "دم بگیر" else "Inhale"
@@ -54,7 +54,9 @@ fun BreathingSessionScreen(
     var secondsLeft by remember { mutableIntStateOf(phases.first().second) }
     var cyclesCompleted by remember { mutableIntStateOf(0) }
 
-    val currentPhase = phases[phaseIndex % phases.size].first
+    val currentPair = phases[phaseIndex % phases.size]
+    val currentPhase = currentPair.first
+    val phaseDurationMs = currentPair.second * 1000
 
     LaunchedEffect(exercise.id, isPaused) {
         while (!isPaused) {
@@ -79,7 +81,7 @@ fun BreathingSessionScreen(
             BreathPhase.EXHALE -> palette.orbPrimary
             BreathPhase.HOLD_OUT -> palette.borderSelected
         },
-        animationSpec = tween(600),
+        animationSpec = tween(durationMillis = 1100),
         label = "phase_tint"
     )
 
@@ -91,7 +93,6 @@ fun BreathingSessionScreen(
             .background(palette.background)
             .padding(horizontal = 24.dp, vertical = 32.dp)
     ) {
-        // Top header
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -109,13 +110,13 @@ fun BreathingSessionScreen(
             )
         }
 
-        // Center orb + phase & timer
         Box(contentAlignment = Alignment.Center) {
             NurBreathingOrb(
                 palette = palette,
                 size = 245.dp,
                 isActiveSession = !isPaused,
-                sessionScale = currentPhase.scaleTarget
+                sessionScale = currentPhase.scaleTarget,
+                transitionMillis = phaseDurationMs
             )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
@@ -133,7 +134,6 @@ fun BreathingSessionScreen(
             }
         }
 
-        // Bottom controls
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
