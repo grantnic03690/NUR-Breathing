@@ -46,7 +46,7 @@ fun OnboardingFlow(
                     Brush.verticalGradient(
                         colors = listOf(
                             palette.background,
-                            palette.orbPrimary.copy(alpha = 0.12f),
+                            palette.orbPrimary.copy(alpha = 0.14f),
                             palette.background
                         )
                     )
@@ -56,14 +56,12 @@ fun OnboardingFlow(
             AnimatedContent(
                 targetState = step,
                 transitionSpec = {
-                    (fadeIn(tween(durationMillis = 1050)) +
-                        slideInHorizontally(tween(durationMillis = 1150)) { it / 5 } +
-                        scaleIn(initialScale = 0.96f, animationSpec = tween(1150))) togetherWith
-                        (fadeOut(tween(durationMillis = 850)) +
-                            slideOutHorizontally(tween(durationMillis = 950)) { -it / 6 } +
-                            scaleOut(targetScale = 1.03f, animationSpec = tween(950)))
+                    (fadeIn(tween(durationMillis = 1200)) +
+                        scaleIn(initialScale = 0.96f, animationSpec = tween(1200))) togetherWith
+                        (fadeOut(tween(durationMillis = 900)) +
+                            scaleOut(targetScale = 1.02f, animationSpec = tween(900)))
                 },
-                label = "onboarding_3x_smooth",
+                label = "onboarding_clean_3x",
                 modifier = Modifier.align(Alignment.Center)
             ) { currentStep ->
                 when (currentStep) {
@@ -101,9 +99,9 @@ fun OnboardingFlow(
                 repeat(3) { index ->
                     val active = index == step
                     val dotWidth by animateDpAsState(
-                        targetValue = if (active) 30.dp else 8.dp,
-                        animationSpec = spring(stiffness = 140f, dampingRatio = 0.82f),
-                        label = "step_indicator"
+                        targetValue = if (active) 32.dp else 8.dp,
+                        animationSpec = spring(stiffness = 120f, dampingRatio = 0.85f),
+                        label = "step_dot_3x"
                     )
                     Box(
                         modifier = Modifier
@@ -125,7 +123,7 @@ private fun WelcomeStep(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(22.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         NurBreathingOrb(palette = palette, size = 250.dp)
@@ -137,17 +135,17 @@ private fun WelcomeStep(
             Text(
                 text = "NUR",
                 color = palette.textPrimary,
-                fontSize = 38.sp,
+                fontSize = 40.sp,
                 fontWeight = FontWeight.Light,
-                letterSpacing = 9.sp
+                letterSpacing = 10.sp
             )
             Text(
-                text = "Breathe. Be here. Let every slow breath anchor your stillness.",
+                text = "Breathe. Be here. Settle into a quieter rhythm.",
                 color = palette.textSecondary,
                 fontSize = 15.sp,
                 lineHeight = 23.sp,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 12.dp)
+                modifier = Modifier.padding(horizontal = 16.dp)
             )
         }
 
@@ -180,7 +178,7 @@ private fun LanguageStep(
             fontWeight = FontWeight.Medium
         )
         Text(
-            text = if (isFa) "زبان دلخواه خود را انتخاب کنید" else "Pick the language for your breathing space",
+            text = if (isFa) "زبان دلخواه خود را انتخاب کنید" else "Select your preferred language",
             color = palette.textSecondary,
             fontSize = 14.sp,
             textAlign = TextAlign.Center
