@@ -18,18 +18,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
-private fun nCos(rad: Float): Float = cos(rad.toDouble()).toFloat()
-private fun nSin(rad: Float): Float = sin(rad.toDouble()).toFloat()
+private fun smoothWave(t: Float): Float {
+    // Smooth periodic curve in [-1f, 1f] using pure Float arithmetic
+    val x = ((t % 4f) + 4f) % 4f
+    val tri = when {
+        x < 1f -> x
+        x < 3f -> 2f - x
+        else -> x - 4f
+    }
+    return tri * tri * (3f - 2f * kotlin.math.abs(tri)) * (if (tri >= 0f) 1f else -1f)
+}
 
 @Composable
 fun NurBreathingOrb(
@@ -40,47 +46,46 @@ fun NurBreathingOrb(
     sessionScale: Float = 1f,
     transitionMillis: Int = 4000
 ) {
-    val fullCircle = (2.0 * PI).toFloat()
-    val inf = rememberInfiniteTransition(label = "nur_orb_fluid_motion")
+    val inf = rememberInfiniteTransition(label = "nur_orb_soft_aura")
 
-    val wave1 by inf.animateFloat(
+    val flowA by inf.animateFloat(
         initialValue = 0f,
-        targetValue = fullCircle,
+        targetValue = 4f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 16000, easing = LinearEasing),
+            animation = tween(durationMillis = 15000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "wave_1"
+        label = "flow_a"
     )
 
-    val wave2 by inf.animateFloat(
+    val flowB by inf.animateFloat(
         initialValue = 0f,
-        targetValue = fullCircle,
+        targetValue = 4f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 22000, easing = LinearEasing),
+            animation = tween(durationMillis = 21000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "wave_2"
+        label = "flow_b"
     )
 
-    val wave3 by inf.animateFloat(
+    val flowC by inf.animateFloat(
         initialValue = 0f,
-        targetValue = fullCircle,
+        targetValue = 4f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 12500, easing = LinearEasing),
+            animation = tween(durationMillis = 13500, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "wave_3"
+        label = "flow_c"
     )
 
-    val idlePulse by inf.animateFloat(
+    val idleBreath by inf.animateFloat(
         initialValue = 0.94f,
-        targetValue = 1.08f,
+        targetValue = 1.07f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5800, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 5600, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "idle_pulse"
+        label = "idle_breath"
     )
 
     val scaleAnim = remember { Animatable(1f) }
@@ -90,16 +95,16 @@ fun NurBreathingOrb(
             scaleAnim.animateTo(
                 targetValue = sessionScale,
                 animationSpec = tween(
-                    durationMillis = transitionMillis.coerceAtLeast(250),
-                    easing = FastOutSlowInEasing
+                    durationMillis = transitionMillis.coerceAtLeast(200),
+                    easing = LinearEasing
                 )
             )
         }
     }
 
-    LaunchedEffect(isActiveSession, idlePulse) {
+    LaunchedEffect(isActiveSession, idleBreath) {
         if (!isActiveSession) {
-            scaleAnim.snapTo(idlePulse)
+            scaleAnim.snapTo(idleBreath)
         }
     }
 
@@ -109,107 +114,112 @@ fun NurBreathingOrb(
         contentAlignment = Alignment.Center,
         modifier = modifier.size(size)
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val baseRadius = (this.size.minDimension / 2f) * 0.74f
-            val r = baseRadius * currentScale
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .blur(radius = 36.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+        ) {
+            val baseR = (this.size.minDimension / 2f) * 0.68f
+            val r = baseR * currentScale
             val c = this.center
 
+            // Wide soft outer glow
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbPrimary.copy(alpha = 0.34f),
-                        palette.orbAccent.copy(alpha = 0.16f),
-                        palette.orbSecondary.copy(alpha = 0.06f),
+                        palette.orbPrimary.copy(alpha = 0.55f),
+                        palette.orbAccent.copy(alpha = 0.28f),
+                        palette.orbSecondary.copy(alpha = 0.10f),
                         Color.Transparent
                     ),
                     center = c,
-                    radius = r * 1.45f
+                    radius = r * 1.65f
                 ),
-                radius = r * 1.45f,
+                radius = r * 1.65f,
                 center = c
             )
 
-            drawCircle(
-                color = palette.orbSecondary.copy(alpha = 0.26f),
-                radius = r * 1.16f,
-                center = c,
-                style = Stroke(width = 1.2.dp.toPx())
-            )
-
+            // Luminous full center (no donut hole)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbSecondary.copy(alpha = 0.65f),
-                        palette.orbPrimary.copy(alpha = 0.88f),
+                        palette.orbSecondary.copy(alpha = 0.85f),
+                        palette.orbPrimary.copy(alpha = 0.90f),
                         palette.orbAccent.copy(alpha = 0.55f),
                         Color.Transparent
                     ),
                     center = c,
-                    radius = r * 1.06f
+                    radius = r * 1.25f
                 ),
-                radius = r * 1.06f,
+                radius = r * 1.25f,
                 center = c
             )
 
-            val m1 = 0.5f + 0.5f * nSin(wave1 + 0.4f * nCos(wave2))
-            val p1 = Offset(
-                x = c.x + nCos(wave1) * (r * (0.18f + 0.24f * m1)),
-                y = c.y + nSin(wave1 * 1.15f + 0.6f) * (r * (0.16f + 0.22f * (1f - m1)))
+            // Shifting soft secondary glow mass
+            val wAx = smoothWave(flowA)
+            val wAy = smoothWave(flowA + 1.1f)
+            val pos1 = Offset(
+                x = c.x + wAx * (r * 0.32f),
+                y = c.y + wAy * (r * 0.28f)
             )
-            val rad1 = r * (0.64f + 0.26f * m1)
+            val rad1 = r * (1.05f + 0.14f * smoothWave(flowB))
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbSecondary.copy(alpha = 0.88f),
-                        palette.orbSecondary.copy(alpha = 0.34f),
+                        palette.orbSecondary.copy(alpha = 0.85f),
+                        palette.orbSecondary.copy(alpha = 0.35f),
                         Color.Transparent
                     ),
-                    center = p1,
+                    center = pos1,
                     radius = rad1
                 ),
                 radius = rad1,
-                center = p1
+                center = pos1
             )
 
-            val m2 = 0.5f + 0.5f * nCos(wave2 - 0.5f * nSin(wave3))
-            val p2 = Offset(
-                x = c.x + nCos(wave2 + 2.1f) * (r * (0.20f + 0.22f * m2)),
-                y = c.y + nSin(wave2 * 0.9f + 1.4f) * (r * (0.18f + 0.22f * (1f - m2)))
+            // Shifting soft accent glow mass
+            val wBx = smoothWave(flowB + 1.7f)
+            val wBy = smoothWave(flowB + 0.5f)
+            val pos2 = Offset(
+                x = c.x + wBx * (r * 0.34f),
+                y = c.y + wBy * (r * 0.30f)
             )
-            val rad2 = r * (0.68f + 0.24f * m2)
+            val rad2 = r * (1.10f + 0.14f * smoothWave(flowC))
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbAccent.copy(alpha = 0.90f),
-                        palette.orbPrimary.copy(alpha = 0.42f),
+                        palette.orbAccent.copy(alpha = 0.88f),
+                        palette.orbPrimary.copy(alpha = 0.40f),
                         Color.Transparent
                     ),
-                    center = p2,
+                    center = pos2,
                     radius = rad2
                 ),
                 radius = rad2,
-                center = p2
+                center = pos2
             )
 
-            val m3 = 0.5f + 0.5f * nSin(wave3 + 0.7f * nSin(wave1))
-            val p3 = Offset(
-                x = c.x + nCos(wave3 * 0.8f + 0.9f) * (r * 0.30f),
-                y = c.y + nSin(wave3 * 1.1f - 0.5f) * (r * 0.28f)
+            // Soft shifting shadow pocket that drifts & gets covered smoothly
+            val wCx = smoothWave(flowC + 0.4f)
+            val wCy = smoothWave(flowC + 2.2f)
+            val shadowPos = Offset(
+                x = c.x + wCx * (r * 0.26f),
+                y = c.y + wCy * (r * 0.24f)
             )
-            val rad3 = r * (0.34f + 0.22f * m3)
-            val shadowAlpha = 0.24f + 0.36f * (1f - m3)
+            val shadowRad = r * (0.68f + 0.16f * smoothWave(flowA + 2.0f))
+            val shadowAlpha = 0.32f + 0.18f * (0.5f + 0.5f * smoothWave(flowB + 1.3f))
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
                         palette.background.copy(alpha = shadowAlpha),
-                        palette.background.copy(alpha = shadowAlpha * 0.35f),
+                        palette.background.copy(alpha = shadowAlpha * 0.3f),
                         Color.Transparent
                     ),
-                    center = p3,
-                    radius = rad3
+                    center = shadowPos,
+                    radius = shadowRad
                 ),
-                radius = rad3,
-                center = p3
+                radius = shadowRad,
+                center = shadowPos
             )
         }
     }
