@@ -23,18 +23,20 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-private fun smoothWave(t: Float): Float {
-    // Smooth periodic curve in [-1f, 1f] using pure Float arithmetic
+private fun smoothCycle(t: Float): Float {
     val x = ((t % 4f) + 4f) % 4f
-    val tri = when {
+    val s = when {
         x < 1f -> x
         x < 3f -> 2f - x
         else -> x - 4f
     }
-    return tri * tri * (3f - 2f * kotlin.math.abs(tri)) * (if (tri >= 0f) 1f else -1f)
+    return s * s * (3f - 2f * kotlin.math.abs(s)) * (if (s >= 0f) 1f else -1f)
 }
 
 @Composable
@@ -46,46 +48,46 @@ fun NurBreathingOrb(
     sessionScale: Float = 1f,
     transitionMillis: Int = 4000
 ) {
-    val inf = rememberInfiniteTransition(label = "nur_orb_soft_aura")
+    val inf = rememberInfiniteTransition(label = "nur_orb_reference")
 
-    val flowA by inf.animateFloat(
+    val driftA by inf.animateFloat(
         initialValue = 0f,
         targetValue = 4f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 15000, easing = LinearEasing),
+            animation = tween(durationMillis = 16000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "flow_a"
+        label = "drift_a"
     )
 
-    val flowB by inf.animateFloat(
+    val driftB by inf.animateFloat(
         initialValue = 0f,
         targetValue = 4f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 21000, easing = LinearEasing),
+            animation = tween(durationMillis = 22000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "flow_b"
+        label = "drift_b"
     )
 
-    val flowC by inf.animateFloat(
+    val driftC by inf.animateFloat(
         initialValue = 0f,
         targetValue = 4f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 13500, easing = LinearEasing),
+            animation = tween(durationMillis = 14000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "flow_c"
+        label = "drift_c"
     )
 
-    val idleBreath by inf.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.07f,
+    val idleScale by inf.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 5600, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "idle_breath"
+        label = "idle_scale"
     )
 
     val scaleAnim = remember { Animatable(1f) }
@@ -95,16 +97,16 @@ fun NurBreathingOrb(
             scaleAnim.animateTo(
                 targetValue = sessionScale,
                 animationSpec = tween(
-                    durationMillis = transitionMillis.coerceAtLeast(200),
+                    durationMillis = transitionMillis.coerceAtLeast(250),
                     easing = LinearEasing
                 )
             )
         }
     }
 
-    LaunchedEffect(isActiveSession, idleBreath) {
+    LaunchedEffect(isActiveSession, idleScale) {
         if (!isActiveSession) {
-            scaleAnim.snapTo(idleBreath)
+            scaleAnim.snapTo(idleScale)
         }
     }
 
@@ -114,112 +116,124 @@ fun NurBreathingOrb(
         contentAlignment = Alignment.Center,
         modifier = modifier.size(size)
     ) {
+        // Soft ambient & fluid core layer
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .blur(radius = 36.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                .blur(radius = 34.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
         ) {
             val baseR = (this.size.minDimension / 2f) * 0.68f
             val r = baseR * currentScale
             val c = this.center
 
-            // Wide soft outer glow
+            // Subtle outer ambient glow
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbPrimary.copy(alpha = 0.55f),
-                        palette.orbAccent.copy(alpha = 0.28f),
-                        palette.orbSecondary.copy(alpha = 0.10f),
+                        palette.orbPrimary.copy(alpha = 0.42f),
+                        palette.orbAccent.copy(alpha = 0.20f),
+                        palette.orbSecondary.copy(alpha = 0.08f),
                         Color.Transparent
                     ),
                     center = c,
-                    radius = r * 1.65f
+                    radius = r * 1.58f
                 ),
-                radius = r * 1.65f,
+                radius = r * 1.58f,
                 center = c
             )
 
-            // Luminous full center (no donut hole)
+            // Main unified aura body
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbSecondary.copy(alpha = 0.85f),
-                        palette.orbPrimary.copy(alpha = 0.90f),
-                        palette.orbAccent.copy(alpha = 0.55f),
+                        palette.orbPrimary.copy(alpha = 0.88f),
+                        palette.orbAccent.copy(alpha = 0.64f),
+                        palette.orbSecondary.copy(alpha = 0.34f),
                         Color.Transparent
                     ),
                     center = c,
-                    radius = r * 1.25f
+                    radius = r * 1.18f
                 ),
-                radius = r * 1.25f,
+                radius = r * 1.18f,
                 center = c
             )
 
-            // Shifting soft secondary glow mass
-            val wAx = smoothWave(flowA)
-            val wAy = smoothWave(flowA + 1.1f)
-            val pos1 = Offset(
-                x = c.x + wAx * (r * 0.32f),
-                y = c.y + wAy * (r * 0.28f)
+            // Violet/lavender glow toward upper-right with gentle drift
+            val vx = smoothCycle(driftA)
+            val vy = smoothCycle(driftA + 1.0f)
+            val violetCenter = Offset(
+                x = c.x + r * (0.14f + 0.14f * vx),
+                y = c.y - r * (0.12f - 0.12f * vy)
             )
-            val rad1 = r * (1.05f + 0.14f * smoothWave(flowB))
+            val violetRad = r * (0.98f + 0.10f * smoothCycle(driftB))
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbSecondary.copy(alpha = 0.85f),
-                        palette.orbSecondary.copy(alpha = 0.35f),
+                        palette.orbAccent.copy(alpha = 0.90f),
+                        palette.orbPrimary.copy(alpha = 0.44f),
                         Color.Transparent
                     ),
-                    center = pos1,
-                    radius = rad1
+                    center = violetCenter,
+                    radius = violetRad
                 ),
-                radius = rad1,
-                center = pos1
+                radius = violetRad,
+                center = violetCenter
             )
 
-            // Shifting soft accent glow mass
-            val wBx = smoothWave(flowB + 1.7f)
-            val wBy = smoothWave(flowB + 0.5f)
-            val pos2 = Offset(
-                x = c.x + wBx * (r * 0.34f),
-                y = c.y + wBy * (r * 0.30f)
+            // Sky/cyan glow toward lower-left with gentle drift
+            val bx = smoothCycle(driftB + 1.6f)
+            val by = smoothCycle(driftB + 0.4f)
+            val blueCenter = Offset(
+                x = c.x - r * (0.15f - 0.14f * bx),
+                y = c.y + r * (0.14f + 0.12f * by)
             )
-            val rad2 = r * (1.10f + 0.14f * smoothWave(flowC))
+            val blueRad = r * (0.96f + 0.10f * smoothCycle(driftC))
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbAccent.copy(alpha = 0.88f),
-                        palette.orbPrimary.copy(alpha = 0.40f),
+                        palette.orbSecondary.copy(alpha = 0.86f),
+                        palette.orbSecondary.copy(alpha = 0.36f),
                         Color.Transparent
                     ),
-                    center = pos2,
-                    radius = rad2
+                    center = blueCenter,
+                    radius = blueRad
                 ),
-                radius = rad2,
-                center = pos2
+                radius = blueRad,
+                center = blueCenter
             )
 
-            // Soft shifting shadow pocket that drifts & gets covered smoothly
-            val wCx = smoothWave(flowC + 0.4f)
-            val wCy = smoothWave(flowC + 2.2f)
-            val shadowPos = Offset(
-                x = c.x + wCx * (r * 0.26f),
-                y = c.y + wCy * (r * 0.24f)
-            )
-            val shadowRad = r * (0.68f + 0.16f * smoothWave(flowA + 2.0f))
-            val shadowAlpha = 0.32f + 0.18f * (0.5f + 0.5f * smoothWave(flowB + 1.3f))
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        palette.background.copy(alpha = shadowAlpha),
-                        palette.background.copy(alpha = shadowAlpha * 0.3f),
-                        Color.Transparent
+            // Diagonal dark shadow band separating and blending the two luminous sides
+            val bandAngle = 38f + 12f * smoothCycle(driftC)
+            val bandShiftX = smoothCycle(driftA + 2.2f) * (r * 0.08f)
+            val bandShiftY = smoothCycle(driftB + 2.5f) * (r * 0.08f)
+            rotate(degrees = bandAngle, pivot = c) {
+                drawOval(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            palette.background.copy(alpha = 0.62f),
+                            palette.background.copy(alpha = 0.28f),
+                            Color.Transparent
+                        ),
+                        center = Offset(c.x + bandShiftX, c.y + bandShiftY),
+                        radius = r * 0.85f
                     ),
-                    center = shadowPos,
-                    radius = shadowRad
-                ),
-                radius = shadowRad,
-                center = shadowPos
+                    topLeft = Offset(c.x - r * 0.36f + bandShiftX, c.y - r * 1.15f + bandShiftY),
+                    size = androidx.compose.ui.geometry.Size(r * 0.72f, r * 2.30f)
+                )
+            }
+        }
+
+        // Crisp thin outer ring matching the reference screenshot
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val baseR = (this.size.minDimension / 2f) * 0.68f
+            val r = baseR * currentScale
+            val c = this.center
+
+            drawCircle(
+                color = palette.orbSecondary.copy(alpha = 0.22f),
+                radius = r * 1.24f,
+                center = c,
+                style = Stroke(width = 1.1.dp.toPx())
             )
         }
     }
