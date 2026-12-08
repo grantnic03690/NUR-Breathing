@@ -56,10 +56,8 @@ fun OnboardingFlow(
             AnimatedContent(
                 targetState = step,
                 transitionSpec = {
-                    (fadeIn(tween(durationMillis = 1200)) +
-                        scaleIn(initialScale = 0.96f, animationSpec = tween(1200))) togetherWith
-                        (fadeOut(tween(durationMillis = 900)) +
-                            scaleOut(targetScale = 1.02f, animationSpec = tween(900)))
+                    fadeIn(tween(durationMillis = 1200)) togetherWith
+                        fadeOut(tween(durationMillis = 900))
                 },
                 label = "onboarding_clean_3x",
                 modifier = Modifier.align(Alignment.Center)
