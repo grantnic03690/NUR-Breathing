@@ -237,7 +237,7 @@ private fun HomeExerciseCard(
                 )
             }
             .padding(
-                horizontal = 3.dp,
+                horizontal = 4.dp,
                 vertical = if (compact) 10.dp else 16.dp
             )
     ) {
@@ -261,7 +261,7 @@ private fun HomeExerciseCard(
         Text(
             text = exercise.subtitle(language),
             color = palette.textSecondary,
-            fontSize = if (compact) 8.5.sp else 9.5.sp,
+            fontSize = if (compact) 9.sp else 10.sp,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
