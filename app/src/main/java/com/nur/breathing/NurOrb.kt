@@ -28,15 +28,16 @@ fun NurBreathingOrb(
     modifier: Modifier = Modifier,
     size: Dp = 240.dp,
     isActiveSession: Boolean = false,
-    sessionScale: Float = 1f
+    sessionScale: Float = 1f,
+    transitionMillis: Int = 1200
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "nur_orb")
+    val infiniteTransition = rememberInfiniteTransition(label = "nur_orb_smooth")
 
     val slowAngle by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 14000, easing = LinearEasing),
+            animation = tween(durationMillis = 24000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "slow_rotate"
@@ -46,27 +47,30 @@ fun NurBreathingOrb(
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5200, easing = LinearEasing),
+            animation = tween(durationMillis = 8500, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "wave_phase"
     )
 
-    val idlePulse by infiniteTransition.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 1.04f,
+    val idleDrift by infiniteTransition.animateFloat(
+        initialValue = 0.975f,
+        targetValue = 1.025f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3600, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 4800, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "idle_pulse"
+        label = "idle_drift"
     )
 
-    val targetScale = if (isActiveSession) sessionScale else idlePulse
+    val targetScale = if (isActiveSession) sessionScale else idleDrift
     val animatedScale by animateFloatAsState(
         targetValue = targetScale,
-        animationSpec = spring(dampingRatio = 0.85f, stiffness = 90f),
-        label = "orb_scale"
+        animationSpec = tween(
+            durationMillis = if (isActiveSession) transitionMillis else 900,
+            easing = FastOutSlowInEasing
+        ),
+        label = "smooth_orb_scale"
     )
 
     Box(
@@ -74,69 +78,82 @@ fun NurBreathingOrb(
         modifier = modifier.size(size)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val radius = (this.size.minDimension / 2f) * 0.84f * animatedScale
+            val baseRadius = (this.size.minDimension / 2f) * 0.82f
+            val radius = baseRadius * animatedScale
             val center = this.center
 
-            // Soft outer halo ring
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbPrimary.copy(alpha = 0.22f),
-                        palette.orbSecondary.copy(alpha = 0.08f),
+                        palette.orbPrimary.copy(alpha = 0.28f),
+                        palette.orbSecondary.copy(alpha = 0.12f),
                         Color.Transparent
                     ),
                     center = center,
-                    radius = radius * 1.24f
+                    radius = baseRadius * 1.28f
                 ),
-                radius = radius * 1.24f,
+                radius = baseRadius * 1.28f,
                 center = center
             )
 
-            // Thin outer guide circle like reference
             drawCircle(
-                color = palette.orbAccent.copy(alpha = 0.34f),
-                radius = radius * 1.04f,
+                color = palette.orbAccent.copy(alpha = 0.38f),
+                radius = baseRadius * 1.05f,
                 center = center,
-                style = Stroke(width = 1.5.dp.toPx())
+                style = Stroke(width = 1.4.dp.toPx())
             )
 
-            // Rotating inner aurora blob
             rotate(degrees = slowAngle, pivot = center) {
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            palette.orbSecondary.copy(alpha = 0.90f),
-                            palette.orbPrimary.copy(alpha = 0.72f),
-                            palette.orbAccent.copy(alpha = 0.28f),
+                            palette.orbAccent.copy(alpha = 0.45f),
+                            palette.orbPrimary.copy(alpha = 0.65f),
+                            palette.orbSecondary.copy(alpha = 0.35f),
                             Color.Transparent
                         ),
-                        center = center + Offset(radius * 0.14f, -radius * 0.12f),
-                        radius = radius * 1.02f
+                        center = center + Offset(-radius * 0.12f, radius * 0.08f),
+                        radius = radius * 1.04f
                     ),
-                    radius = radius * 0.96f,
+                    radius = radius * 0.98f,
                     center = center
                 )
 
-                val wavePath = Path()
-                val steps = 48
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            palette.orbSecondary.copy(alpha = 0.92f),
+                            palette.orbPrimary.copy(alpha = 0.62f),
+                            palette.orbAccent.copy(alpha = 0.20f),
+                            Color.Transparent
+                        ),
+                        center = center + Offset(radius * 0.16f, -radius * 0.14f),
+                        radius = radius * 0.92f
+                    ),
+                    radius = radius * 0.92f,
+                    center = center
+                )
+
+                val blobPath = Path()
+                val steps = 96
                 for (i in 0..steps) {
                     val theta = (i.toFloat() / steps) * 2f * PI.toFloat()
-                    val ripple = sin(theta * 3f + wavePhase) * (radius * 0.08f) +
-                        cos(theta * 2f - wavePhase * 0.7f) * (radius * 0.05f)
-                    val r = radius * 0.66f + ripple
+                    val harmonic1 = sin(theta * 2f + wavePhase) * (radius * 0.045f)
+                    val harmonic2 = cos(theta * 3f - wavePhase) * (radius * 0.03f)
+                    val r = radius * 0.84f + harmonic1 + harmonic2
                     val px = center.x + cos(theta) * r
                     val py = center.y + sin(theta) * r
-                    if (i == 0) wavePath.moveTo(px, py) else wavePath.lineTo(px, py)
+                    if (i == 0) blobPath.moveTo(px, py) else blobPath.lineTo(px, py)
                 }
-                wavePath.close()
+                blobPath.close()
 
                 drawPath(
-                    path = wavePath,
+                    path = blobPath,
                     brush = Brush.linearGradient(
                         colors = listOf(
-                            palette.orbAccent.copy(alpha = 0.65f),
                             palette.orbSecondary.copy(alpha = 0.55f),
-                            palette.orbPrimary.copy(alpha = 0.45f)
+                            palette.orbPrimary.copy(alpha = 0.48f),
+                            palette.orbAccent.copy(alpha = 0.42f)
                         ),
                         start = Offset(center.x - radius, center.y - radius),
                         end = Offset(center.x + radius, center.y + radius)
@@ -144,9 +161,9 @@ fun NurBreathingOrb(
                 )
 
                 drawPath(
-                    path = wavePath,
-                    color = palette.textPrimary.copy(alpha = 0.22f),
-                    style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+                    path = blobPath,
+                    color = palette.textPrimary.copy(alpha = 0.18f),
+                    style = Stroke(width = 1.1.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
         }
