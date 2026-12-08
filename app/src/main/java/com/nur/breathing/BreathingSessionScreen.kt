@@ -1,7 +1,11 @@
 package com.nur.breathing
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -20,8 +25,8 @@ import kotlinx.coroutines.delay
 private enum class BreathPhase(val scaleTarget: Float) {
     INHALE(1.28f),
     HOLD_IN(1.28f),
-    EXHALE(0.80f),
-    HOLD_OUT(0.80f);
+    EXHALE(0.78f),
+    HOLD_OUT(0.78f);
 
     fun label(isFa: Boolean): String = when (this) {
         INHALE -> if (isFa) "دم بگیر" else "Breathe In"
@@ -74,15 +79,15 @@ fun BreathingSessionScreen(
         }
     }
 
-    val phaseTint by animateColorAsState(
+    val labelColor by animateColorAsState(
         targetValue = when (currentPhase) {
             BreathPhase.INHALE -> palette.orbSecondary
-            BreathPhase.HOLD_IN -> palette.orbAccent
-            BreathPhase.EXHALE -> palette.orbPrimary
-            BreathPhase.HOLD_OUT -> palette.borderSelected
+            BreathPhase.HOLD_IN -> Color(0xFFE5DEFF)
+            BreathPhase.EXHALE -> Color(0xFFF3ECFF)
+            BreathPhase.HOLD_OUT -> palette.textPrimary
         },
-        animationSpec = tween(durationMillis = 300),
-        label = "phase_tint"
+        animationSpec = tween(durationMillis = 350),
+        label = "session_label_color"
     )
 
     Column(
@@ -113,22 +118,30 @@ fun BreathingSessionScreen(
         Box(contentAlignment = Alignment.Center) {
             NurBreathingOrb(
                 palette = palette,
-                size = 290.dp,
+                size = 300.dp,
                 isActiveSession = !isPaused,
                 sessionScale = currentPhase.scaleTarget,
                 transitionMillis = phaseDurationMs
             )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = currentPhase.label(isFa),
-                    color = phaseTint,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Medium
-                )
+                AnimatedContent(
+                    targetState = currentPhase.label(isFa),
+                    transitionSpec = {
+                        fadeIn(tween(220)) togetherWith fadeOut(tween(180))
+                    },
+                    label = "phase_label_anim"
+                ) { textLabel ->
+                    Text(
+                        text = textLabel,
+                        color = labelColor,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
                 Text(
                     text = "$secondsLeft",
                     color = palette.textPrimary,
-                    fontSize = 38.sp,
+                    fontSize = 40.sp,
                     fontWeight = FontWeight.Light
                 )
             }
