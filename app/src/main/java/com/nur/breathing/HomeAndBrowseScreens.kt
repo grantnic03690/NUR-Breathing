@@ -1,7 +1,7 @@
 package com.nur.breathing
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,7 +56,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.background)
-            .padding(horizontal = 14.dp, vertical = 28.dp)
+            .padding(horizontal = 12.dp, vertical = 28.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -98,12 +98,12 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize(animationSpec = tween(durationMillis = 120))
+                .animateContentSize(animationSpec = spring(stiffness = 340f, dampingRatio = 0.82f))
         ) {
             val rows = homeExercises.chunked(3)
             rows.forEach { rowItems ->
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 7.dp else 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 6.dp else 8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     rowItems.forEach { exercise ->
@@ -237,7 +237,7 @@ private fun HomeExerciseCard(
                 )
             }
             .padding(
-                horizontal = 6.dp,
+                horizontal = 4.dp,
                 vertical = if (compact) 10.dp else 16.dp
             )
     ) {
@@ -250,7 +250,7 @@ private fun HomeExerciseCard(
         Text(
             text = exercise.title(language),
             color = palette.textPrimary,
-            fontSize = if (compact) 10.5.sp else 12.sp,
+            fontSize = if (compact) 10.sp else 11.5.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
@@ -261,7 +261,7 @@ private fun HomeExerciseCard(
         Text(
             text = exercise.subtitle(language),
             color = palette.textSecondary,
-            fontSize = if (compact) 8.8.sp else 9.8.sp,
+            fontSize = if (compact) 8.sp else 8.6.sp,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
@@ -277,7 +277,7 @@ private fun HomeExerciseCard(
             Text(
                 text = exercise.tag(language),
                 color = palette.textSecondary,
-                fontSize = if (compact) 9.5.sp else 11.sp,
+                fontSize = if (compact) 9.sp else 10.5.sp,
                 maxLines = 1,
                 softWrap = false
             )
