@@ -56,7 +56,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.background)
-            .padding(horizontal = 18.dp, vertical = 28.dp)
+            .padding(horizontal = 14.dp, vertical = 28.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -65,9 +65,9 @@ fun HomeScreen(
             Text(
                 text = "NUR",
                 color = palette.textPrimary,
-                fontSize = 34.sp,
+                fontSize = 36.sp,
                 fontWeight = FontWeight.Light,
-                letterSpacing = 7.sp
+                letterSpacing = 8.sp
             )
             Text(
                 text = if (isFa) "نفس بکش. اینجا باش." else "Breathe. Be here.",
@@ -86,11 +86,11 @@ fun HomeScreen(
                         ?: BreathingCatalog.allExercises.first()
                     onStartExercise(target)
                 }
-                .padding(6.dp)
+                .padding(4.dp)
         ) {
             NurBreathingOrb(
                 palette = palette,
-                size = if (isCompact) 245.dp else 290.dp
+                size = if (isCompact) 235.dp else 275.dp
             )
         }
 
@@ -98,12 +98,12 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize(animationSpec = tween(durationMillis = 200))
+                .animateContentSize(animationSpec = tween(durationMillis = 120))
         ) {
             val rows = homeExercises.chunked(3)
             rows.forEach { rowItems ->
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 7.dp else 8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     rowItems.forEach { exercise ->
@@ -214,7 +214,7 @@ private fun HomeExerciseCard(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 9.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 8.dp),
         modifier = modifier
             .clip(RoundedCornerShape(if (compact) 16.dp else 22.dp))
             .background(bg)
@@ -237,7 +237,7 @@ private fun HomeExerciseCard(
                 )
             }
             .padding(
-                horizontal = if (compact) 8.dp else 10.dp,
+                horizontal = 6.dp,
                 vertical = if (compact) 10.dp else 16.dp
             )
     ) {
@@ -250,9 +250,10 @@ private fun HomeExerciseCard(
         Text(
             text = exercise.title(language),
             color = palette.textPrimary,
-            fontSize = if (compact) 12.sp else 13.5.sp,
+            fontSize = if (compact) 10.5.sp else 12.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
@@ -260,8 +261,9 @@ private fun HomeExerciseCard(
         Text(
             text = exercise.subtitle(language),
             color = palette.textSecondary,
-            fontSize = if (compact) 9.5.sp else 10.5.sp,
+            fontSize = if (compact) 8.8.sp else 9.8.sp,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
@@ -276,7 +278,8 @@ private fun HomeExerciseCard(
                 text = exercise.tag(language),
                 color = palette.textSecondary,
                 fontSize = if (compact) 9.5.sp else 11.sp,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
