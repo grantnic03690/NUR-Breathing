@@ -76,10 +76,8 @@ class MainActivity : ComponentActivity() {
                         AnimatedContent(
                             targetState = currentScreen,
                             transitionSpec = {
-                                (fadeIn(tween(durationMillis = 1050)) +
-                                    scaleIn(initialScale = 0.96f, animationSpec = tween(1150))) togetherWith
-                                    (fadeOut(tween(durationMillis = 780)) +
-                                        scaleOut(targetScale = 1.02f, animationSpec = tween(880)))
+                                fadeIn(tween(durationMillis = 1150)) togetherWith
+                                    fadeOut(tween(durationMillis = 850))
                             },
                             label = "main_screen_smooth_3x"
                         ) { screen ->
