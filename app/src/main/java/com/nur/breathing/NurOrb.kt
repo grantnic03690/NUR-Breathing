@@ -1,7 +1,5 @@
 package com.nur.breathing
 
-import android.graphics.BlurMaskFilter
-import android.graphics.Paint
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -16,9 +14,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -114,6 +109,7 @@ fun NurBreathingOrb(
             val r = baseRadius * currentScale
             val c = this.center
 
+            // هاله بیرونی نرم
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
@@ -129,6 +125,7 @@ fun NurBreathingOrb(
                 center = c
             )
 
+            // حلقه ظریف بیرونی شبیه طرح مرجع
             drawCircle(
                 color = palette.orbAccent.copy(alpha = 0.28f),
                 radius = r * 1.17f,
@@ -136,57 +133,108 @@ fun NurBreathingOrb(
                 style = Stroke(width = 1.25.dp.toPx())
             )
 
-            drawIntoCanvas { canvas ->
-                val blurPx = (r * 0.26f).coerceAtLeast(18f)
+            // بدنه اصلی هاله
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        palette.orbPrimary.copy(alpha = 0.78f),
+                        palette.orbAccent.copy(alpha = 0.52f),
+                        palette.orbSecondary.copy(alpha = 0.22f),
+                        Color.Transparent
+                    ),
+                    center = c,
+                    radius = r * 1.05f
+                ),
+                radius = r * 1.05f,
+                center = c
+            )
 
-                val pPrimary = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.FILL
-                    color = palette.orbPrimary.copy(alpha = 0.85f).toArgb()
-                    maskFilter = BlurMaskFilter(blurPx, BlurMaskFilter.Blur.NORMAL)
-                }
-                val pSecondary = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.FILL
-                    color = palette.orbSecondary.copy(alpha = 0.82f).toArgb()
-                    maskFilter = BlurMaskFilter(blurPx * 1.1f, BlurMaskFilter.Blur.NORMAL)
-                }
-                val pAccent = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.FILL
-                    color = palette.orbAccent.copy(alpha = 0.86f).toArgb()
-                    maskFilter = BlurMaskFilter(blurPx * 1.05f, BlurMaskFilter.Blur.NORMAL)
-                }
-                val pDarkPocket = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.FILL
-                    color = palette.background.copy(alpha = 0.72f).toArgb()
-                    maskFilter = BlurMaskFilter(blurPx * 1.25f, BlurMaskFilter.Blur.NORMAL)
-                }
+            // توده متحرک آبی/فیروزه‌ای
+            val c1 = Offset(
+                x = c.x + fCos(t1) * (r * 0.34f),
+                y = c.y + fSin(t1 * 0.85f) * (r * 0.28f)
+            )
+            val rad1 = r * 0.78f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        palette.orbSecondary.copy(alpha = 0.85f),
+                        palette.orbSecondary.copy(alpha = 0.32f),
+                        Color.Transparent
+                    ),
+                    center = c1,
+                    radius = rad1
+                ),
+                radius = rad1,
+                center = c1
+            )
 
-                canvas.nativeCanvas.drawCircle(c.x, c.y, r * 0.88f, pPrimary)
+            // توده متحرک بنفش/ارغوانی
+            val c2 = Offset(
+                x = c.x + fCos(t2 + piFloat * 0.7f) * (r * 0.36f),
+                y = c.y + fSin(t2 * 1.1f + 0.5f) * (r * 0.32f)
+            )
+            val rad2 = r * 0.82f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        palette.orbAccent.copy(alpha = 0.88f),
+                        palette.orbPrimary.copy(alpha = 0.38f),
+                        Color.Transparent
+                    ),
+                    center = c2,
+                    radius = rad2
+                ),
+                radius = rad2,
+                center = c2
+            )
 
-                val b1x = c.x + fCos(t1) * (r * 0.34f)
-                val b1y = c.y + fSin(t1 * 0.85f) * (r * 0.28f)
-                canvas.nativeCanvas.drawCircle(b1x, b1y, r * 0.62f, pSecondary)
+            // ناحیه سایه متحرک که در فضا جابه‌جا و پوشیده می‌شود
+            val d1 = Offset(
+                x = c.x + fCos(t3 * 0.9f + 1.2f) * (r * 0.26f),
+                y = c.y + fSin(t3 * 1.2f - 0.6f) * (r * 0.24f)
+            )
+            val dRad1 = r * (0.58f + 0.10f * fSin(t2))
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        palette.background.copy(alpha = 0.68f),
+                        palette.background.copy(alpha = 0.28f),
+                        Color.Transparent
+                    ),
+                    center = d1,
+                    radius = dRad1
+                ),
+                radius = dRad1,
+                center = d1
+            )
 
-                val b2x = c.x + fCos(t2 + piFloat * 0.7f) * (r * 0.36f)
-                val b2y = c.y + fSin(t2 * 1.1f + 0.5f) * (r * 0.32f)
-                canvas.nativeCanvas.drawCircle(b2x, b2y, r * 0.66f, pAccent)
+            // سایه ثانویه کوچک‌تر برای حرکت نامتقارن طبیعی
+            val d2 = Offset(
+                x = c.x + fCos(-t1 * 0.7f + 2.4f) * (r * 0.32f),
+                y = c.y + fSin(-t2 * 0.9f + 1.8f) * (r * 0.28f)
+            )
+            val dRad2 = r * (0.45f + 0.08f * fCos(t3))
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        palette.background.copy(alpha = 0.55f),
+                        Color.Transparent
+                    ),
+                    center = d2,
+                    radius = dRad2
+                ),
+                radius = dRad2,
+                center = d2
+            )
 
-                val d1x = c.x + fCos(t3 * 0.9f + 1.2f) * (r * 0.28f)
-                val d1y = c.y + fSin(t3 * 1.2f - 0.6f) * (r * 0.26f)
-                val d1r = r * (0.42f + 0.12f * fSin(t2))
-                canvas.nativeCanvas.drawCircle(d1x, d1y, d1r, pDarkPocket)
-
-                val d2x = c.x + fCos(-t1 * 0.7f + 2.4f) * (r * 0.34f)
-                val d2y = c.y + fSin(-t2 * 0.9f + 1.8f) * (r * 0.30f)
-                val d2r = r * (0.30f + 0.10f * fCos(t3))
-                canvas.nativeCanvas.drawCircle(d2x, d2y, d2r, pDarkPocket)
-            }
-
+            // موج نرم لبه‌ای
             val steps = 84
             val wavePath = Path()
             for (i in 0..steps) {
                 val theta = (i.toFloat() / steps) * twoPi
-                val ripple = fSin(theta * 2f + t1) * (r * 0.045f) +
-                    fCos(theta * 3f - t2) * (r * 0.025f)
+                val ripple = fSin(theta * 2f + t1) * (r * 0.04f) +
+                    fCos(theta * 3f - t2) * (r * 0.022f)
                 val rad = r * 0.94f + ripple
                 val px = c.x + fCos(theta) * rad
                 val py = c.y + fSin(theta) * rad
@@ -198,9 +246,9 @@ fun NurBreathingOrb(
                 path = wavePath,
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        palette.orbSecondary.copy(alpha = 0.42f),
-                        palette.orbAccent.copy(alpha = 0.45f),
-                        palette.orbPrimary.copy(alpha = 0.25f)
+                        palette.orbSecondary.copy(alpha = 0.40f),
+                        palette.orbAccent.copy(alpha = 0.44f),
+                        palette.orbPrimary.copy(alpha = 0.24f)
                     ),
                     start = Offset(c.x - r, c.y - r),
                     end = Offset(c.x + r, c.y + r)
