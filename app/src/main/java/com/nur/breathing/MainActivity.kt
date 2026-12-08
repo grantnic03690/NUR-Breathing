@@ -76,10 +76,12 @@ class MainActivity : ComponentActivity() {
                         AnimatedContent(
                             targetState = currentScreen,
                             transitionSpec = {
-                                fadeIn(tween(durationMillis = 120)) togetherWith
-                                    fadeOut(tween(durationMillis = 90))
+                                (fadeIn(tween(durationMillis = 320)) +
+                                    scaleIn(initialScale = 0.97f, animationSpec = tween(320))) togetherWith
+                                    (fadeOut(tween(durationMillis = 220)) +
+                                        scaleOut(targetScale = 1.02f, animationSpec = tween(220)))
                             },
-                            label = "main_screen_fast"
+                            label = "main_screen_smooth"
                         ) { screen ->
                             when (screen) {
                                 AppScreen.HOME -> HomeScreen(
