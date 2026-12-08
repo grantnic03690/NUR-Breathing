@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val scope = rememberCoroutineScope()
-            val onboardingDone by prefs.onboardingDone.collectAsState(initial = null)
+            val onboardingDone by prefs.onboardingDone.collectAsState(initial = false)
             val language by prefs.language.collectAsState(initial = AppLanguage.ENGLISH)
             val themeMode by prefs.theme.collectAsState(initial = AppThemeMode.MIDNIGHT_AURORA)
             val homeIds by prefs.homeExerciseIds.collectAsState(initial = BreathingCatalog.defaultHomeIds)
@@ -52,12 +52,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            BackHandler(enabled = onboardingDone == true && currentScreen != AppScreen.HOME) {
-                currentScreen = when (currentScreen) {
-                    AppScreen.SESSION -> AppScreen.HOME
-                    AppScreen.BROWSE -> AppScreen.HOME
-                    AppScreen.HOME -> AppScreen.HOME
-                }
+            BackHandler(enabled = onboardingDone && currentScreen != AppScreen.HOME) {
+                currentScreen = AppScreen.HOME
             }
 
             val dir = if (language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -67,23 +63,23 @@ class MainActivity : ComponentActivity() {
                     .fillMaxSize()
                     .background(palette.background)
             ) {
-                when (onboardingDone) {
-                    null -> Unit
-                    false -> OnboardingFlow(
+                if (!onboardingDone) {
+                    OnboardingFlow(
                         initialLanguage = language,
                         initialTheme = themeMode,
                         onSelectLanguage = { lang -> scope.launch { prefs.setLanguage(lang) } },
                         onSelectTheme = { mode -> scope.launch { prefs.setTheme(mode) } },
                         onFinishOnboarding = { scope.launch { prefs.setOnboardingDone(true) } }
                     )
-                    true -> CompositionLocalProvider(LocalLayoutDirection provides dir) {
+                } else {
+                    CompositionLocalProvider(LocalLayoutDirection provides dir) {
                         AnimatedContent(
                             targetState = currentScreen,
                             transitionSpec = {
-                                fadeIn(tween(durationMillis = 180)) togetherWith
-                                    fadeOut(tween(durationMillis = 140))
+                                fadeIn(tween(durationMillis = 120)) togetherWith
+                                    fadeOut(tween(durationMillis = 90))
                             },
-                            label = "main_screen_transition"
+                            label = "main_screen_fast"
                         ) { screen ->
                             when (screen) {
                                 AppScreen.HOME -> HomeScreen(
