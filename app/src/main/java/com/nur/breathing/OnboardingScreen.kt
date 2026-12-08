@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -41,18 +42,28 @@ fun OnboardingFlow(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(palette.background)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            palette.background,
+                            palette.orbPrimary.copy(alpha = 0.12f),
+                            palette.background
+                        )
+                    )
+                )
                 .padding(horizontal = 24.dp, vertical = 32.dp)
         ) {
             AnimatedContent(
                 targetState = step,
                 transitionSpec = {
-                    (fadeIn(tween(durationMillis = 360)) +
-                        slideInHorizontally(tween(durationMillis = 420)) { it / 8 }) togetherWith
-                        (fadeOut(tween(durationMillis = 260)) +
-                            slideOutHorizontally(tween(durationMillis = 320)) { -it / 10 })
+                    (fadeIn(tween(durationMillis = 1050)) +
+                        slideInHorizontally(tween(durationMillis = 1150)) { it / 5 } +
+                        scaleIn(initialScale = 0.96f, animationSpec = tween(1150))) togetherWith
+                        (fadeOut(tween(durationMillis = 850)) +
+                            slideOutHorizontally(tween(durationMillis = 950)) { -it / 6 } +
+                            scaleOut(targetScale = 1.03f, animationSpec = tween(950)))
                 },
-                label = "onboarding_smooth_step",
+                label = "onboarding_3x_smooth",
                 modifier = Modifier.align(Alignment.Center)
             ) { currentStep ->
                 when (currentStep) {
@@ -82,17 +93,17 @@ fun OnboardingFlow(
             }
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 12.dp)
+                    .padding(bottom = 14.dp)
             ) {
                 repeat(3) { index ->
                     val active = index == step
                     val dotWidth by animateDpAsState(
-                        targetValue = if (active) 26.dp else 8.dp,
-                        animationSpec = spring(stiffness = 320f, dampingRatio = 0.78f),
-                        label = "step_dot_w"
+                        targetValue = if (active) 30.dp else 8.dp,
+                        animationSpec = spring(stiffness = 140f, dampingRatio = 0.82f),
+                        label = "step_indicator"
                     )
                     Box(
                         modifier = Modifier
@@ -114,24 +125,32 @@ private fun WelcomeStep(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        NurBreathingOrb(palette = palette, size = 230.dp)
-        Text(
-            text = "NUR",
-            color = palette.textPrimary,
-            fontSize = 36.sp,
-            fontWeight = FontWeight.Light,
-            letterSpacing = 8.sp
-        )
-        Text(
-            text = "Welcome to NUR.\nBreathe. Be here. Calm your mind one breath at a time.",
-            color = palette.textSecondary,
-            fontSize = 15.sp,
-            lineHeight = 23.sp,
-            textAlign = TextAlign.Center
-        )
+        NurBreathingOrb(palette = palette, size = 250.dp)
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "NUR",
+                color = palette.textPrimary,
+                fontSize = 38.sp,
+                fontWeight = FontWeight.Light,
+                letterSpacing = 9.sp
+            )
+            Text(
+                text = "Breathe. Be here. Let every slow breath anchor your stillness.",
+                color = palette.textSecondary,
+                fontSize = 15.sp,
+                lineHeight = 23.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 12.dp)
+            )
+        }
+
         Spacer(modifier = Modifier.height(6.dp))
         PrimaryPillButton(
             text = "Continue",
@@ -161,7 +180,7 @@ private fun LanguageStep(
             fontWeight = FontWeight.Medium
         )
         Text(
-            text = if (isFa) "زبان برنامه را انتخاب کن (پیش‌فرض انگلیسی است)" else "Select your preferred language",
+            text = if (isFa) "زبان دلخواه خود را انتخاب کنید" else "Pick the language for your breathing space",
             color = palette.textSecondary,
             fontSize = 14.sp,
             textAlign = TextAlign.Center
@@ -171,7 +190,7 @@ private fun LanguageStep(
             val isSelected = lang == selectedLang
             OptionCard(
                 title = lang.nativeLabel,
-                subtitle = if (lang == AppLanguage.ENGLISH) "Default • LTR" else "فارسی • RTL",
+                subtitle = if (lang == AppLanguage.ENGLISH) "English • LTR" else "فارسی • RTL",
                 selected = isSelected,
                 palette = palette,
                 onClick = { onPickLang(lang) }
@@ -206,7 +225,7 @@ private fun ThemeStep(
             fontWeight = FontWeight.Medium
         )
         Text(
-            text = if (isFa) "فضای رنگی آرامش‌بخش خودت را انتخاب کن" else "Pick a calm atmosphere for your sessions",
+            text = if (isFa) "فضای رنگی آرامش‌بخش خود را انتخاب کنید" else "Choose a calm atmosphere for your sessions",
             color = palette.textSecondary,
             fontSize = 14.sp,
             textAlign = TextAlign.Center
@@ -252,9 +271,9 @@ private fun OptionCard(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(22.dp))
             .background(bg)
-            .border(if (selected) 1.5.dp else 1.dp, border, RoundedCornerShape(20.dp))
+            .border(if (selected) 1.5.dp else 1.dp, border, RoundedCornerShape(22.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
@@ -282,7 +301,7 @@ private fun PrimaryPillButton(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(54.dp)
             .clip(RoundedCornerShape(50))
             .background(palette.surfaceCardSelected)
             .border(1.dp, palette.borderSelected, RoundedCornerShape(50))
