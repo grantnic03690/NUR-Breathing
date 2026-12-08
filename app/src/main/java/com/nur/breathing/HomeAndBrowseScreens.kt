@@ -56,7 +56,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.background)
-            .padding(horizontal = 12.dp, vertical = 28.dp)
+            .padding(horizontal = 10.dp, vertical = 28.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -90,7 +90,7 @@ fun HomeScreen(
         ) {
             NurBreathingOrb(
                 palette = palette,
-                size = if (isCompact) 235.dp else 275.dp
+                size = if (isCompact) 235.dp else 280.dp
             )
         }
 
@@ -98,12 +98,12 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize(animationSpec = spring(stiffness = 340f, dampingRatio = 0.82f))
+                .animateContentSize(animationSpec = spring(stiffness = 140f, dampingRatio = 0.85f))
         ) {
             val rows = homeExercises.chunked(3)
             rows.forEach { rowItems ->
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 6.dp else 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 5.dp else 7.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     rowItems.forEach { exercise ->
@@ -237,7 +237,7 @@ private fun HomeExerciseCard(
                 )
             }
             .padding(
-                horizontal = 4.dp,
+                horizontal = 3.dp,
                 vertical = if (compact) 10.dp else 16.dp
             )
     ) {
@@ -261,7 +261,7 @@ private fun HomeExerciseCard(
         Text(
             text = exercise.subtitle(language),
             color = palette.textSecondary,
-            fontSize = if (compact) 8.sp else 8.6.sp,
+            fontSize = if (compact) 8.5.sp else 9.5.sp,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
@@ -311,7 +311,7 @@ fun ExerciseShapeIcon(
                 for (i in 0..steps) {
                     val t = i.toFloat() / steps
                     val x = w * 0.1f + t * w * 0.8f
-                    val y = h * 0.5f - sin(t * 2f * PI.toFloat()) * (h * 0.24f)
+                    val y = h * 0.5f - sin((t * 2f * PI.toFloat()).toDouble()).toFloat() * (h * 0.24f)
                     if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                 }
                 drawPath(path = path, color = color, style = stroke)
