@@ -18,10 +18,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 private enum class BreathPhase(val scaleTarget: Float) {
-    INHALE(1.30f),
-    HOLD_IN(1.30f),
-    EXHALE(0.78f),
-    HOLD_OUT(0.78f);
+    INHALE(1.28f),
+    HOLD_IN(1.28f),
+    EXHALE(0.80f),
+    HOLD_OUT(0.80f);
 
     fun label(isFa: Boolean): String = when (this) {
         INHALE -> if (isFa) "دم بگیر" else "Breathe In"
@@ -81,7 +81,7 @@ fun BreathingSessionScreen(
             BreathPhase.EXHALE -> palette.orbPrimary
             BreathPhase.HOLD_OUT -> palette.borderSelected
         },
-        animationSpec = tween(durationMillis = 800),
+        animationSpec = tween(durationMillis = 300),
         label = "phase_tint"
     )
 
@@ -113,7 +113,7 @@ fun BreathingSessionScreen(
         Box(contentAlignment = Alignment.Center) {
             NurBreathingOrb(
                 palette = palette,
-                size = 310.dp,
+                size = 290.dp,
                 isActiveSession = !isPaused,
                 sessionScale = currentPhase.scaleTarget,
                 transitionMillis = phaseDurationMs
