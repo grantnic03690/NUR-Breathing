@@ -25,10 +25,10 @@ import kotlinx.coroutines.delay
 
 private enum class BreathPhase(val scaleTarget: Float) {
     PREPARE(1.0f),
-    INHALE(1.28f),
-    HOLD_IN(1.28f),
-    EXHALE(0.78f),
-    HOLD_OUT(0.78f);
+    INHALE(1.34f),
+    HOLD_IN(1.34f),
+    EXHALE(0.74f),
+    HOLD_OUT(0.74f);
 
     fun label(isFa: Boolean): String = when (this) {
         PREPARE -> if (isFa) "آماده باش و راحت بنشین" else "Get comfortable"
@@ -87,14 +87,14 @@ fun BreathingSessionScreen(
 
     val labelColor by animateColorAsState(
         targetValue = when (currentPhase) {
-            BreathPhase.PREPARE -> Color(0xFFE6E0FF)
-            BreathPhase.INHALE -> palette.orbSecondary
-            BreathPhase.HOLD_IN -> Color(0xFFE5DEFF)
-            BreathPhase.EXHALE -> Color(0xFFF3ECFF)
-            BreathPhase.HOLD_OUT -> palette.textPrimary
+            BreathPhase.PREPARE -> Color(0xFFF5F2FF)
+            BreathPhase.INHALE -> Color(0xFFFFFFFF)
+            BreathPhase.HOLD_IN -> Color(0xFFEBE5FF)
+            BreathPhase.EXHALE -> Color(0xFFF7F4FF)
+            BreathPhase.HOLD_OUT -> Color(0xFFEAE6FA)
         },
-        animationSpec = tween(durationMillis = 900),
-        label = "session_label_tint"
+        animationSpec = tween(durationMillis = 1200),
+        label = "session_label_contrast"
     )
 
     Column(
@@ -117,7 +117,7 @@ fun BreathingSessionScreen(
             )
             Text(
                 text = if (currentPhase == BreathPhase.PREPARE) {
-                    if (isFa) "آماده‌سازی پیش از شروع" else "Preparing to begin"
+                    if (isFa) "آماده‌سازی ۵ ثانیه‌ای" else "5s preparation"
                 } else {
                     if (isFa) "دور کامل‌شده: $cyclesCompleted" else "Completed cycles: $cyclesCompleted"
                 },
@@ -129,7 +129,7 @@ fun BreathingSessionScreen(
         Box(contentAlignment = Alignment.Center) {
             NurBreathingOrb(
                 palette = palette,
-                size = 300.dp,
+                size = 310.dp,
                 isActiveSession = !isPaused,
                 sessionScale = currentPhase.scaleTarget,
                 transitionMillis = phaseDurationMs
@@ -142,22 +142,22 @@ fun BreathingSessionScreen(
                 AnimatedContent(
                     targetState = currentPhase.label(isFa),
                     transitionSpec = {
-                        fadeIn(tween(750)) togetherWith fadeOut(tween(600))
+                        fadeIn(tween(1100)) togetherWith fadeOut(tween(900))
                     },
-                    label = "phase_text_smooth"
+                    label = "phase_label_3x"
                 ) { textLabel ->
                     Text(
                         text = textLabel,
                         color = labelColor,
-                        fontSize = if (currentPhase == BreathPhase.PREPARE) 16.sp else 18.sp,
+                        fontSize = if (currentPhase == BreathPhase.PREPARE) 16.sp else 19.sp,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
                     )
                 }
                 Text(
                     text = "$secondsLeft",
-                    color = palette.textPrimary,
-                    fontSize = 40.sp,
+                    color = Color.White,
+                    fontSize = 42.sp,
                     fontWeight = FontWeight.Light
                 )
             }
