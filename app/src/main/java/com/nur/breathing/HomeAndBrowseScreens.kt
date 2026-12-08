@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -30,8 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
@@ -47,8 +48,6 @@ fun HomeScreen(
 ) {
     val isFa = language == AppLanguage.PERSIAN
     var pendingDelete by remember { mutableStateOf<BreathingExercise?>(null) }
-
-    // If more than 3 cards are on home, compact mode activates automatically
     val isCompact = homeExercises.size > 3
 
     Column(
@@ -59,7 +58,6 @@ fun HomeScreen(
             .background(palette.background)
             .padding(horizontal = 18.dp, vertical = 28.dp)
     ) {
-        // Top title & subtitle
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -78,7 +76,6 @@ fun HomeScreen(
             )
         }
 
-        // Center rotating orb — tap to start selected exercise
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -97,7 +94,6 @@ fun HomeScreen(
             )
         }
 
-        // Exercise cards (up to 6, compacted when > 3)
         Column(
             verticalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 12.dp),
             modifier = Modifier
@@ -122,7 +118,6 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    // Fill empty slots in partial row so cards keep balanced width
                     repeat(3 - rowItems.size) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
@@ -130,7 +125,6 @@ fun HomeScreen(
             }
         }
 
-        // Bottom Browse trigger
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -153,8 +147,8 @@ fun HomeScreen(
         }
     }
 
-    // Confirm remove dialog after >= 1.5s long press on home card
     pendingDelete?.let { item ->
+        val itemTitle = item.title(language)
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             containerColor = palette.surfaceCardSelected,
@@ -167,10 +161,11 @@ fun HomeScreen(
             },
             text = {
                 Text(
-                    text = if (isFa)
-                        "آیا می‌خواهی «${item.title(language)}» از صفحه اصلی حذف شود؟"
-                    else
-                        "Remove "${item.title(language)}" from your home screen?",
+                    text = if (isFa) {
+                        "آیا می‌خواهی $itemTitle از صفحه اصلی حذف شود؟"
+                    } else {
+                        "Remove $itemTitle from your home screen?"
+                    },
                     color = palette.textSecondary,
                     fontSize = 14.sp
                 )
@@ -232,17 +227,11 @@ private fun HomeExerciseCard(
                 detectTapGestures(
                     onTap = { currentOnTap() },
                     onPress = {
-                        var triggered = false
-                        val job = kotlinx.coroutines.coroutineScope {
-                            kotlinx.coroutines.launch {
-                                kotlinx.coroutines.delay(1500L)
-                                triggered = true
-                                currentOnLongPress()
-                            }
+                        val releasedEarly = withTimeoutOrNull(1500L) {
+                            tryAwaitRelease()
                         }
-                        tryAwaitRelease()
-                        if (!triggered) {
-                            job.cancel()
+                        if (releasedEarly == null) {
+                            currentOnLongPress()
                         }
                     }
                 )
@@ -309,7 +298,7 @@ fun ExerciseShapeIcon(
                 drawRect(
                     color = color,
                     topLeft = Offset(pad, pad),
-                    size = androidx.compose.ui.geometry.Size(w - pad * 2, h - pad * 2),
+                    size = Size(w - pad * 2, h - pad * 2),
                     style = stroke
                 )
             }
@@ -389,10 +378,11 @@ fun BrowseScreen(
 
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = if (isFa)
+            text = if (isFa) {
                 "دوبار ضربه: شروع تمرین • نگه‌داشتن ۱.۵ ثانیه: افزودن به صفحه اصلی (حداکثر ۶)"
-            else
-                "Double tap to start • Hold 1.5s to pin to Home (max 6)",
+            } else {
+                "Double tap to start • Hold 1.5s to pin to Home (max 6)"
+            },
             color = palette.textSecondary,
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
@@ -428,17 +418,11 @@ fun BrowseScreen(
                             detectTapGestures(
                                 onDoubleTap = { currentStart() },
                                 onPress = {
-                                    var triggered = false
-                                    val job = kotlinx.coroutines.coroutineScope {
-                                        kotlinx.coroutines.launch {
-                                            kotlinx.coroutines.delay(1500L)
-                                            triggered = true
-                                            currentLongPress()
-                                        }
+                                    val releasedEarly = withTimeoutOrNull(1500L) {
+                                        tryAwaitRelease()
                                     }
-                                    tryAwaitRelease()
-                                    if (!triggered) {
-                                        job.cancel()
+                                    if (releasedEarly == null) {
+                                        currentLongPress()
                                     }
                                 }
                             )
@@ -472,10 +456,11 @@ fun BrowseScreen(
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = if (alreadyOnHome)
-                                (if (isFa) "در خانه" else "Pinned")
-                            else
-                                exercise.tag(language),
+                            text = if (alreadyOnHome) {
+                                if (isFa) "در خانه" else "Pinned"
+                            } else {
+                                exercise.tag(language)
+                            },
                             color = if (alreadyOnHome) palette.borderSelected else palette.textSecondary,
                             fontSize = 11.sp
                         )
@@ -486,6 +471,7 @@ fun BrowseScreen(
     }
 
     pendingAdd?.let { exercise ->
+        val exTitle = exercise.title(language)
         AlertDialog(
             onDismissRequest = { pendingAdd = null },
             containerColor = palette.surfaceCardSelected,
@@ -498,10 +484,11 @@ fun BrowseScreen(
             },
             text = {
                 Text(
-                    text = if (isFa)
-                        "آیا می‌خواهی «${exercise.title(language)}» به صفحه اصلی اضافه شود؟"
-                    else
-                        "Add "${exercise.title(language)}" to your Home Screen?",
+                    text = if (isFa) {
+                        "آیا می‌خواهی $exTitle به صفحه اصلی اضافه شود؟"
+                    } else {
+                        "Add $exTitle to your Home Screen?"
+                    },
                     color = palette.textSecondary,
                     fontSize = 14.sp
                 )
@@ -543,10 +530,11 @@ fun BrowseScreen(
             },
             text = {
                 Text(
-                    text = if (isFa)
+                    text = if (isFa) {
                         "در صفحه اصلی حداکثر ۶ تمرین می‌توان قرار داد. ابتدا یکی را با نگه‌داشتن ۱.۵ ثانیه‌ای حذف کن."
-                    else
-                        "You can pin up to 6 exercises on Home. Long-press a Home card for 1.5s to remove one first.",
+                    } else {
+                        "You can pin up to 6 exercises on Home. Long-press a Home card for 1.5s to remove one first."
+                    },
                     color = palette.textSecondary,
                     fontSize = 14.sp
                 )
