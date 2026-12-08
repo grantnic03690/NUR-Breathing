@@ -45,10 +45,9 @@ fun OnboardingFlow(
             AnimatedContent(
                 targetState = step,
                 transitionSpec = {
-                    fadeIn(tween(320)) + slideInHorizontally(tween(320)) { it / 4 } togetherWith
-                        fadeOut(tween(240)) + slideOutHorizontally(tween(240)) { -it / 4 }
+                    fadeIn(tween(durationMillis = 150)) togetherWith fadeOut(tween(durationMillis = 110))
                 },
-                label = "onboarding_step",
+                label = "onboarding_step_fast",
                 modifier = Modifier.align(Alignment.Center)
             ) { currentStep ->
                 when (currentStep) {
@@ -77,7 +76,6 @@ fun OnboardingFlow(
                 }
             }
 
-            // Step indicator dots at bottom
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
@@ -109,7 +107,7 @@ private fun WelcomeStep(
         verticalArrangement = Arrangement.spacedBy(20.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        NurBreathingOrb(palette = palette, size = 210.dp)
+        NurBreathingOrb(palette = palette, size = 220.dp)
         Text(
             text = "NUR",
             color = palette.textPrimary,
