@@ -21,13 +21,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+
+private fun nCos(rad: Float): Float = cos(rad.toDouble()).toFloat()
+private fun nSin(rad: Float): Float = sin(rad.toDouble()).toFloat()
 
 @Composable
 fun NurBreathingOrb(
@@ -38,69 +40,66 @@ fun NurBreathingOrb(
     sessionScale: Float = 1f,
     transitionMillis: Int = 4000
 ) {
-    val twoPi = (2.0 * PI).toFloat()
-    val piFloat = PI.toFloat()
-    val infiniteTransition = rememberInfiniteTransition(label = "nur_orb_living")
+    val fullCircle = (2.0 * PI).toFloat()
+    val inf = rememberInfiniteTransition(label = "nur_orb_fluid_motion")
 
-    val t1 by infiniteTransition.animateFloat(
+    val wave1 by inf.animateFloat(
         initialValue = 0f,
-        targetValue = twoPi,
+        targetValue = fullCircle,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 14500, easing = LinearEasing),
+            animation = tween(durationMillis = 16000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "drift_1"
+        label = "wave_1"
     )
 
-    val t2 by infiniteTransition.animateFloat(
+    val wave2 by inf.animateFloat(
         initialValue = 0f,
-        targetValue = twoPi,
+        targetValue = fullCircle,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 19000, easing = LinearEasing),
+            animation = tween(durationMillis = 22000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "drift_2"
+        label = "wave_2"
     )
 
-    val t3 by infiniteTransition.animateFloat(
+    val wave3 by inf.animateFloat(
         initialValue = 0f,
-        targetValue = twoPi,
+        targetValue = fullCircle,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 11200, easing = LinearEasing),
+            animation = tween(durationMillis = 12500, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "drift_3"
+        label = "wave_3"
     )
 
-    val idleScale by infiniteTransition.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 1.04f,
+    val idlePulse by inf.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.08f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5400, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 5800, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "idle_breath"
+        label = "idle_pulse"
     )
 
     val scaleAnim = remember { Animatable(1f) }
 
-    LaunchedEffect(isActiveSession, sessionScale, transitionMillis, idleScale) {
+    LaunchedEffect(isActiveSession, sessionScale, transitionMillis) {
         if (isActiveSession) {
             scaleAnim.animateTo(
                 targetValue = sessionScale,
                 animationSpec = tween(
-                    durationMillis = transitionMillis.coerceAtLeast(200),
-                    easing = LinearEasing
-                )
-            )
-        } else {
-            scaleAnim.animateTo(
-                targetValue = idleScale,
-                animationSpec = tween(
-                    durationMillis = 900,
+                    durationMillis = transitionMillis.coerceAtLeast(250),
                     easing = FastOutSlowInEasing
                 )
             )
+        }
+    }
+
+    LaunchedEffect(isActiveSession, idlePulse) {
+        if (!isActiveSession) {
+            scaleAnim.snapTo(idlePulse)
         }
     }
 
@@ -111,147 +110,106 @@ fun NurBreathingOrb(
         modifier = modifier.size(size)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val baseRadius = (this.size.minDimension / 2f) * 0.75f
+            val baseRadius = (this.size.minDimension / 2f) * 0.74f
             val r = baseRadius * currentScale
             val c = this.center
 
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbPrimary.copy(alpha = 0.28f),
-                        palette.orbAccent.copy(alpha = 0.14f),
-                        palette.orbSecondary.copy(alpha = 0.05f),
+                        palette.orbPrimary.copy(alpha = 0.34f),
+                        palette.orbAccent.copy(alpha = 0.16f),
+                        palette.orbSecondary.copy(alpha = 0.06f),
                         Color.Transparent
                     ),
                     center = c,
-                    radius = r * 1.44f
+                    radius = r * 1.45f
                 ),
-                radius = r * 1.44f,
+                radius = r * 1.45f,
                 center = c
             )
 
             drawCircle(
-                color = palette.orbAccent.copy(alpha = 0.28f),
-                radius = r * 1.17f,
+                color = palette.orbSecondary.copy(alpha = 0.26f),
+                radius = r * 1.16f,
                 center = c,
-                style = Stroke(width = 1.25.dp.toPx())
+                style = Stroke(width = 1.2.dp.toPx())
             )
 
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbPrimary.copy(alpha = 0.78f),
-                        palette.orbAccent.copy(alpha = 0.52f),
-                        palette.orbSecondary.copy(alpha = 0.22f),
+                        palette.orbSecondary.copy(alpha = 0.65f),
+                        palette.orbPrimary.copy(alpha = 0.88f),
+                        palette.orbAccent.copy(alpha = 0.55f),
                         Color.Transparent
                     ),
                     center = c,
-                    radius = r * 1.05f
+                    radius = r * 1.06f
                 ),
-                radius = r * 1.05f,
+                radius = r * 1.06f,
                 center = c
             )
 
-            val c1 = Offset(
-                x = c.x + cos((t1).toDouble()).toFloat() * (r * 0.34f),
-                y = c.y + sin((t1 * 0.85f).toDouble()).toFloat() * (r * 0.28f)
+            val m1 = 0.5f + 0.5f * nSin(wave1 + 0.4f * nCos(wave2))
+            val p1 = Offset(
+                x = c.x + nCos(wave1) * (r * (0.18f + 0.24f * m1)),
+                y = c.y + nSin(wave1 * 1.15f + 0.6f) * (r * (0.16f + 0.22f * (1f - m1)))
             )
-            val rad1 = r * 0.78f
+            val rad1 = r * (0.64f + 0.26f * m1)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbSecondary.copy(alpha = 0.85f),
-                        palette.orbSecondary.copy(alpha = 0.32f),
+                        palette.orbSecondary.copy(alpha = 0.88f),
+                        palette.orbSecondary.copy(alpha = 0.34f),
                         Color.Transparent
                     ),
-                    center = c1,
+                    center = p1,
                     radius = rad1
                 ),
                 radius = rad1,
-                center = c1
+                center = p1
             )
 
-            val c2 = Offset(
-                x = c.x + cos((t2 + piFloat * 0.7f).toDouble()).toFloat() * (r * 0.36f),
-                y = c.y + sin((t2 * 1.1f + 0.5f).toDouble()).toFloat() * (r * 0.32f)
+            val m2 = 0.5f + 0.5f * nCos(wave2 - 0.5f * nSin(wave3))
+            val p2 = Offset(
+                x = c.x + nCos(wave2 + 2.1f) * (r * (0.20f + 0.22f * m2)),
+                y = c.y + nSin(wave2 * 0.9f + 1.4f) * (r * (0.18f + 0.22f * (1f - m2)))
             )
-            val rad2 = r * 0.82f
+            val rad2 = r * (0.68f + 0.24f * m2)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.orbAccent.copy(alpha = 0.88f),
-                        palette.orbPrimary.copy(alpha = 0.38f),
+                        palette.orbAccent.copy(alpha = 0.90f),
+                        palette.orbPrimary.copy(alpha = 0.42f),
                         Color.Transparent
                     ),
-                    center = c2,
+                    center = p2,
                     radius = rad2
                 ),
                 radius = rad2,
-                center = c2
+                center = p2
             )
 
-            val d1 = Offset(
-                x = c.x + cos((t3 * 0.9f + 1.2f).toDouble()).toFloat() * (r * 0.26f),
-                y = c.y + sin((t3 * 1.2f - 0.6f).toDouble()).toFloat() * (r * 0.24f)
+            val m3 = 0.5f + 0.5f * nSin(wave3 + 0.7f * nSin(wave1))
+            val p3 = Offset(
+                x = c.x + nCos(wave3 * 0.8f + 0.9f) * (r * 0.30f),
+                y = c.y + nSin(wave3 * 1.1f - 0.5f) * (r * 0.28f)
             )
-            val dRad1 = r * (0.58f + 0.10f * sin(t2.toDouble()).toFloat())
+            val rad3 = r * (0.34f + 0.22f * m3)
+            val shadowAlpha = 0.24f + 0.36f * (1f - m3)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        palette.background.copy(alpha = 0.68f),
-                        palette.background.copy(alpha = 0.28f),
+                        palette.background.copy(alpha = shadowAlpha),
+                        palette.background.copy(alpha = shadowAlpha * 0.35f),
                         Color.Transparent
                     ),
-                    center = d1,
-                    radius = dRad1
+                    center = p3,
+                    radius = rad3
                 ),
-                radius = dRad1,
-                center = d1
-            )
-
-            val d2 = Offset(
-                x = c.x + cos((-t1 * 0.7f + 2.4f).toDouble()).toFloat() * (r * 0.32f),
-                y = c.y + sin((-t2 * 0.9f + 1.8f).toDouble()).toFloat() * (r * 0.28f)
-            )
-            val dRad2 = r * (0.45f + 0.08f * cos(t3.toDouble()).toFloat())
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        palette.background.copy(alpha = 0.55f),
-                        Color.Transparent
-                    ),
-                    center = d2,
-                    radius = dRad2
-                ),
-                radius = dRad2,
-                center = d2
-            )
-
-            val steps = 84
-            val wavePath = Path()
-            for (i in 0..steps) {
-                val theta = (i.toFloat() / steps) * twoPi
-                val ripple = sin((theta * 2f + t1).toDouble()).toFloat() * (r * 0.04f) +
-                    cos((theta * 3f - t2).toDouble()).toFloat() * (r * 0.022f)
-                val rad = r * 0.94f + ripple
-                val px = c.x + cos(theta.toDouble()).toFloat() * rad
-                val py = c.y + sin(theta.toDouble()).toFloat() * rad
-                if (i == 0) wavePath.moveTo(px, py) else wavePath.lineTo(px, py)
-            }
-            wavePath.close()
-
-            drawPath(
-                path = wavePath,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        palette.orbSecondary.copy(alpha = 0.40f),
-                        palette.orbAccent.copy(alpha = 0.44f),
-                        palette.orbPrimary.copy(alpha = 0.24f)
-                    ),
-                    start = Offset(c.x - r, c.y - r),
-                    end = Offset(c.x + r, c.y + r)
-                ),
-                style = Stroke(width = 1.4.dp.toPx())
+                radius = rad3,
+                center = p3
             )
         }
     }
