@@ -18,17 +18,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 private enum class BreathPhase(val scaleTarget: Float) {
+    PREPARE(1.0f),
     INHALE(1.28f),
     HOLD_IN(1.28f),
     EXHALE(0.78f),
     HOLD_OUT(0.78f);
 
     fun label(isFa: Boolean): String = when (this) {
+        PREPARE -> if (isFa) "آماده باش و راحت بنشین" else "Get comfortable"
         INHALE -> if (isFa) "دم بگیر" else "Breathe In"
         HOLD_IN -> if (isFa) "نگه دار" else "Hold"
         EXHALE -> if (isFa) "بازدم بده" else "Breathe Out"
@@ -47,11 +50,12 @@ fun BreathingSessionScreen(
 
     val phases = remember(exercise) {
         buildList {
+            add(BreathPhase.PREPARE to 5)
             if (exercise.inhaleSec > 0) add(BreathPhase.INHALE to exercise.inhaleSec)
             if (exercise.holdInSec > 0) add(BreathPhase.HOLD_IN to exercise.holdInSec)
             if (exercise.exhaleSec > 0) add(BreathPhase.EXHALE to exercise.exhaleSec)
             if (exercise.holdOutSec > 0) add(BreathPhase.HOLD_OUT to exercise.holdOutSec)
-        }.ifEmpty { listOf(BreathPhase.INHALE to 4, BreathPhase.EXHALE to 4) }
+        }
     }
 
     var isPaused by remember { mutableStateOf(false) }
@@ -69,8 +73,10 @@ fun BreathingSessionScreen(
             if (secondsLeft > 1) {
                 secondsLeft -= 1
             } else {
-                val nextIndex = (phaseIndex + 1) % phases.size
-                if (nextIndex == 0) {
+                val prevPhase = phases[phaseIndex % phases.size].first
+                val nextIndex = if (phaseIndex == phases.lastIndex) 1 else (phaseIndex + 1) % phases.size
+                val nextPhase = phases[nextIndex].first
+                if (prevPhase == BreathPhase.EXHALE || (prevPhase == BreathPhase.HOLD_OUT && nextPhase == BreathPhase.INHALE)) {
                     cyclesCompleted += 1
                 }
                 phaseIndex = nextIndex
@@ -81,13 +87,14 @@ fun BreathingSessionScreen(
 
     val labelColor by animateColorAsState(
         targetValue = when (currentPhase) {
+            BreathPhase.PREPARE -> Color(0xFFE6E0FF)
             BreathPhase.INHALE -> palette.orbSecondary
             BreathPhase.HOLD_IN -> Color(0xFFE5DEFF)
             BreathPhase.EXHALE -> Color(0xFFF3ECFF)
             BreathPhase.HOLD_OUT -> palette.textPrimary
         },
-        animationSpec = tween(durationMillis = 350),
-        label = "session_label_color"
+        animationSpec = tween(durationMillis = 900),
+        label = "session_label_tint"
     )
 
     Column(
@@ -109,7 +116,11 @@ fun BreathingSessionScreen(
                 fontWeight = FontWeight.Medium
             )
             Text(
-                text = if (isFa) "دور کامل‌شده: $cyclesCompleted" else "Completed cycles: $cyclesCompleted",
+                text = if (currentPhase == BreathPhase.PREPARE) {
+                    if (isFa) "آماده‌سازی پیش از شروع" else "Preparing to begin"
+                } else {
+                    if (isFa) "دور کامل‌شده: $cyclesCompleted" else "Completed cycles: $cyclesCompleted"
+                },
                 color = palette.textSecondary,
                 fontSize = 13.sp
             )
@@ -123,19 +134,24 @@ fun BreathingSessionScreen(
                 sessionScale = currentPhase.scaleTarget,
                 transitionMillis = phaseDurationMs
             )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(horizontal = 24.dp)
+            ) {
                 AnimatedContent(
                     targetState = currentPhase.label(isFa),
                     transitionSpec = {
-                        fadeIn(tween(220)) togetherWith fadeOut(tween(180))
+                        fadeIn(tween(750)) togetherWith fadeOut(tween(600))
                     },
-                    label = "phase_label_anim"
+                    label = "phase_text_smooth"
                 ) { textLabel ->
                     Text(
                         text = textLabel,
                         color = labelColor,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontSize = if (currentPhase == BreathPhase.PREPARE) 16.sp else 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
                     )
                 }
                 Text(
