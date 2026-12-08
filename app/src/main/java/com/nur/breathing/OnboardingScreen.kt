@@ -1,6 +1,8 @@
 package com.nur.breathing
 
 import androidx.compose.animation.*
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,9 +47,12 @@ fun OnboardingFlow(
             AnimatedContent(
                 targetState = step,
                 transitionSpec = {
-                    fadeIn(tween(durationMillis = 150)) togetherWith fadeOut(tween(durationMillis = 110))
+                    (fadeIn(tween(durationMillis = 360)) +
+                        slideInHorizontally(tween(durationMillis = 420)) { it / 8 }) togetherWith
+                        (fadeOut(tween(durationMillis = 260)) +
+                            slideOutHorizontally(tween(durationMillis = 320)) { -it / 10 })
                 },
-                label = "onboarding_step_fast",
+                label = "onboarding_smooth_step",
                 modifier = Modifier.align(Alignment.Center)
             ) { currentStep ->
                 when (currentStep) {
@@ -84,10 +89,15 @@ fun OnboardingFlow(
             ) {
                 repeat(3) { index ->
                     val active = index == step
+                    val dotWidth by animateDpAsState(
+                        targetValue = if (active) 26.dp else 8.dp,
+                        animationSpec = spring(stiffness = 320f, dampingRatio = 0.78f),
+                        label = "step_dot_w"
+                    )
                     Box(
                         modifier = Modifier
                             .height(6.dp)
-                            .width(if (active) 24.dp else 8.dp)
+                            .width(dotWidth)
                             .clip(RoundedCornerShape(50))
                             .background(if (active) palette.borderSelected else palette.borderIdle)
                     )
@@ -104,10 +114,10 @@ private fun WelcomeStep(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        NurBreathingOrb(palette = palette, size = 220.dp)
+        NurBreathingOrb(palette = palette, size = 230.dp)
         Text(
             text = "NUR",
             color = palette.textPrimary,
@@ -122,7 +132,7 @@ private fun WelcomeStep(
             lineHeight = 23.sp,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         PrimaryPillButton(
             text = "Continue",
             palette = palette,
@@ -141,7 +151,7 @@ private fun LanguageStep(
     val isFa = selectedLang == AppLanguage.PERSIAN
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
@@ -186,7 +196,7 @@ private fun ThemeStep(
     val isFa = LocalLayoutDirection.current == LayoutDirection.Rtl
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
