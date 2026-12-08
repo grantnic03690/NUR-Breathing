@@ -80,8 +80,8 @@ class MainActivity : ComponentActivity() {
                         AnimatedContent(
                             targetState = currentScreen,
                             transitionSpec = {
-                                fadeIn(tween(durationMillis = 520)) togetherWith
-                                    fadeOut(tween(durationMillis = 420))
+                                fadeIn(tween(durationMillis = 180)) togetherWith
+                                    fadeOut(tween(durationMillis = 140))
                             },
                             label = "main_screen_transition"
                         ) { screen ->
