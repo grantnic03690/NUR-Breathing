@@ -25,10 +25,10 @@ import kotlinx.coroutines.delay
 
 private enum class BreathPhase(val scaleTarget: Float) {
     PREPARE(1.0f),
-    INHALE(1.34f),
-    HOLD_IN(1.34f),
-    EXHALE(0.74f),
-    HOLD_OUT(0.74f);
+    INHALE(1.36f),
+    HOLD_IN(1.36f),
+    EXHALE(0.72f),
+    HOLD_OUT(0.72f);
 
     fun label(isFa: Boolean): String = when (this) {
         PREPARE -> if (isFa) "آماده باش و راحت بنشین" else "Get comfortable"
@@ -87,11 +87,11 @@ fun BreathingSessionScreen(
 
     val labelColor by animateColorAsState(
         targetValue = when (currentPhase) {
-            BreathPhase.PREPARE -> Color(0xFFF5F2FF)
+            BreathPhase.PREPARE -> Color(0xFFF6F3FF)
             BreathPhase.INHALE -> Color(0xFFFFFFFF)
-            BreathPhase.HOLD_IN -> Color(0xFFEBE5FF)
-            BreathPhase.EXHALE -> Color(0xFFF7F4FF)
-            BreathPhase.HOLD_OUT -> Color(0xFFEAE6FA)
+            BreathPhase.HOLD_IN -> Color(0xFFEDE8FF)
+            BreathPhase.EXHALE -> Color(0xFFF8F6FF)
+            BreathPhase.HOLD_OUT -> Color(0xFFECE8FC)
         },
         animationSpec = tween(durationMillis = 1200),
         label = "session_label_contrast"
